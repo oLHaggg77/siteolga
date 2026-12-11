@@ -92,10 +92,14 @@ const inspectFooterReflow = () => {
     return { owner: owner.getBoundingClientRect(), textTop: text.top, textBottom: text.bottom, textLeft: text.left };
   });
   const identity = footer.querySelector(".contact__signature").getBoundingClientRect();
-  const coordinates = footer.querySelector(".contact__coordinates").getBoundingClientRect();
-  const professional = footer.querySelector(".professional-contact--footer").getBoundingClientRect();
-  const threeColumns = professional.left > coordinates.right + 1;
-  const multipleColumns = coordinates.left > identity.left + 1;
+  // The footer details are hidden (December 2026), so read the column axes from the grid itself.
+  const footerStyles = getComputedStyle(footer);
+  const tracks = footerStyles.gridTemplateColumns.split(" ").map(parseFloat);
+  const trackGap = parseFloat(footerStyles.columnGap);
+  const contentLeft = bounds.left + parseFloat(footerStyles.borderLeftWidth) + parseFloat(footerStyles.paddingLeft);
+  const columnLefts = tracks.map((_, index) => contentLeft + tracks.slice(0, index).reduce((sum, track) => sum + track + trackGap, 0));
+  const threeColumns = tracks.length >= 3;
+  const multipleColumns = tracks.length >= 2;
   const misaligned = [];
   for (let first = 0; first < primaryText.length; first++) {
     for (let second = first + 1; second < primaryText.length; second++) {
@@ -114,12 +118,12 @@ const inspectFooterReflow = () => {
   }
   const textAxes = [
     [0, identity.left],
-    [2, threeColumns ? coordinates.left : identity.left],
+    [2, threeColumns ? columnLefts[1] : identity.left],
   ];
   const offGrid = textAxes.filter(([index, axis]) => Math.abs(primaryText[index].textLeft - axis) > 1)
     .map(([index, axis]) => ({ label: index, expectedLeft: axis, actualLeft: primaryText[index].textLeft }));
   // The name anchors the credit; the mark hangs left in columns and has its own row on mobile.
-  const authorAxis = threeColumns ? professional.left : multipleColumns ? coordinates.left : identity.left;
+  const authorAxis = threeColumns ? columnLefts[2] : multipleColumns ? columnLefts[1] : identity.left;
   const gap = parseFloat(getComputedStyle(signature.querySelector(".credit")).columnGap);
   const markAxis = multipleColumns ? authorAxis - mark.width - gap : authorAxis;
   for (const [label, actual, expected] of [
@@ -444,7 +448,8 @@ test("professional link focus clears its labels and the next line", async ({ pag
     await page.setViewportSize({ width, height: 844 });
     for (const scale of ["100%", "200%"]) {
       await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
-      for (const location of ["footer", "index"]) {
+      // The footer professional contact is hidden (December 2026); the Index keeps it.
+      for (const location of ["index"]) {
         if (location === "index") await page.getByRole("button", { name: "Index", exact: true }).click();
         const contact = page.locator(`.professional-contact--${location}`);
         for (const link of await contact.locator("a").all()) {
@@ -1240,12 +1245,12 @@ test("shared author signature follows site themes and motion without losing nati
   const mark = signature.locator(".mark");
   const author = signature.getByRole("link", { name: "Anton Gorokhovatsky Design & development", exact: true });
   const typeface = page.getByRole("link", { name: "Typeface: ABC Areal by Dinamo", exact: true });
-  // The footer email is the last professional-contact action before the utility links.
-  const footerEmail = page.locator(".professional-contact--footer").getByRole("link", { name: "shirokostup@gmail.com", exact: true });
+  // With the footer details hidden, the contact call to action is the last link before the utility links.
+  const contactCta = page.getByRole("link", { name: "Email Olga Shirokostup to work together", exact: true });
   const labels = [signature.locator(".name"), typeface.locator(".footer-link__label")];
   const links = [author, typeface];
   const verifyUtilityFeedback = async (themeName) => {
-    await footerEmail.focus();
+    await contactCta.focus();
     await page.mouse.move(0, 0);
     const ink = await typeface.evaluate(element => getComputedStyle(element).color);
     const gradient = await labels[1].evaluate(element => getComputedStyle(element).backgroundImage);
@@ -1270,7 +1275,7 @@ test("shared author signature follows site themes and motion without losing nati
         await page.locator(".contact__footer").screenshot({ path: testInfo.outputPath(`signature-focus-${themeName}.png`), animations: "disabled" });
       }
     }
-    await footerEmail.focus();
+    await contactCta.focus();
     for (const label of labels) await expect(label).toHaveCSS("background-size", "100% 1px, 0px 2px");
     const contrast = await new AxeBuilder({ page }).include(".contact__footer").withRules(["color-contrast"]).analyze();
     expect(contrast.violations).toEqual([]);
@@ -1287,7 +1292,7 @@ test("shared author signature follows site themes and motion without losing nati
   await page.keyboard.press("End");
   await page.screenshot({ path: testInfo.outputPath("signature-footer-light.png"), animations: "disabled" });
 
-  await footerEmail.focus();
+  await contactCta.focus();
   await page.keyboard.press(linkTabKey(browserName));
   await expect(typeface).toBeFocused();
   await page.keyboard.press(linkTabKey(browserName));
