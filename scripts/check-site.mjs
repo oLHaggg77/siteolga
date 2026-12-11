@@ -136,11 +136,12 @@ assert(!html.includes(" · "), "Middle-dot separators must stay attached to the 
 assert(!/[←↑→↓↗↘↙↖]/u.test(html), "Directional actions must use the shared vector-arrow system.");
 
 const professionalContacts = count(html, /class="professional-contact(?:\s[^"]*)?"/gi);
-// The footer details (origin, base, region, professional contact) are hidden by the owner since
-// December 2026; reverting "Temporarily hide footer details" restores them and this count of 2.
-assert(professionalContacts === 1, "Professional contact must be available in the Index.");
+// The owner has hidden the professional contact blocks and location details since December 2026.
+// Reverting "Temporarily hide location and Index contact" restores the Index block (count 1);
+// reverting "Temporarily hide footer details" as well restores the footer block (count 2).
+assert(professionalContacts === 0, "Professional contact blocks are hidden by the owner.");
 const mailLinks = [...html.matchAll(/href="(mailto:[^"]+)"/gi)].map((match) => match[1]);
-assert(mailLinks.length >= 2 && new Set(mailLinks).size === 1, "All contact actions must use the same email address.");
+assert(mailLinks.length >= 1 && new Set(mailLinks).size === 1, "All contact actions must use the same email address.");
 assert(!/olga-shirokostup-cv/i.test(html), "The CV is withdrawn by the owner and must not be linked.");
 const shortcuts = html.match(/<nav class="hero__links"[\s\S]*?<\/nav>/)?.[0];
 for (const destination of ["#work", "#contact"]) {

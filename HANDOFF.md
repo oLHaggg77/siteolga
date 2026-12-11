@@ -107,7 +107,12 @@ CV снят с сайта по решению владельца 10 ноября
 
 ### Скрытые сведения в подвале
 
-С декабря 2026 года по решению владельца в подвале временно не показываются строки From / Based / Working across и блок Professional enquiries с почтой. Оформление этих блоков (`.contact__coordinates`, `.professional-contact--footer` в `styles/`) оставлено без изменений. Чтобы вернуть их в прежнем виде, отменить коммит «Temporarily hide footer details»: `git revert <хеш коммита>`. Вместе с разметкой вернутся прежние проверки (`scripts/check-site.mjs`) и тесты (`tests/site.spec.mjs`). Затем собрать сайт, выполнить проверки и опубликовать как обычно. Почта по-прежнему доступна в Index и в большой ссылке «Let’s work together».
+С декабря 2026 года по решению владельца временно не показываются сведения о месте и рабочая почта. Скрыто двумя отдельными коммитами, оформление скрытых блоков в `styles/` оставлено без изменений:
+
+- «Temporarily hide footer details» — в подвале строки From / Based / Working across и блок Professional enquiries с почтой (`.contact__coordinates`, `.professional-contact--footer`);
+- «Temporarily hide location and Index contact» — на первом экране строка «Lyon, France · European High North» (`.hero__location`), в меню Index строка «Based in Lyon / Working across the European High North» и блок Professional enquiries с почтой (`.professional-contact--index`).
+
+Чтобы вернуть всё в прежнем виде, отменить оба коммита, начиная с более позднего: `git revert <хеш>`. Каждый можно вернуть и отдельно. Вместе с разметкой вернутся прежние проверки (`scripts/check-site.mjs`) и тесты (`tests/site.spec.mjs`). Затем собрать сайт, выполнить проверки и опубликовать как обычно. Почта остаётся доступной в большой ссылке «Let’s work together».
 
 ### Добавить предстоящее событие
 

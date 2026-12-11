@@ -441,7 +441,9 @@ test("calendar date stays painted after changing themes", async ({ page }, testI
   }
 });
 
-test("professional link focus clears its labels and the next line", async ({ page }) => {
+// Skipped while the owner hides both professional contact blocks (December 2026); reverting
+// "Temporarily hide location and Index contact" re-enables it for the Index.
+test.skip("professional link focus clears its labels and the next line", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await openFreshPage(page, "contact");
   for (const width of [320, 390, 1280]) {
