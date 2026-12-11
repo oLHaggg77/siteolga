@@ -110,9 +110,10 @@ CV снят с сайта по решению владельца 10 ноября
 С декабря 2026 года по решению владельца временно не показываются сведения о месте и рабочая почта. Скрыто двумя отдельными коммитами, оформление скрытых блоков в `styles/` оставлено без изменений:
 
 - «Temporarily hide footer details» — в подвале строки From / Based / Working across и блок Professional enquiries с почтой (`.contact__coordinates`, `.professional-contact--footer`);
-- «Temporarily hide location and Index contact» — на первом экране строка «Lyon, France · European High North» (`.hero__location`), в меню Index строка «Based in Lyon / Working across the European High North» и блок Professional enquiries с почтой (`.professional-contact--index`).
+- «Temporarily hide location and Index contact» — на первом экране строка «Lyon, France · European High North» (`.hero__location`), в меню Index строка «Based in Lyon / Working across the European High North» и блок Professional enquiries с почтой (`.professional-contact--index`);
+- «Temporarily hide Lyon from search and sharing data» — адрес (Lyon, FR) в структурированных данных JSON-LD и слова «Lyon ·» на картинке-превью `assets/og-card.jpg` и в её исходнике `assets/og-card.svg`. Картинка исправлена точечно (на этом компьютере нет её шрифтов), версия в ссылках на неё поднята до `v=20261211-1`, чтобы соцсети обновили превью.
 
-Чтобы вернуть всё в прежнем виде, отменить оба коммита, начиная с более позднего: `git revert <хеш>`. Каждый можно вернуть и отдельно. Вместе с разметкой вернутся прежние проверки (`scripts/check-site.mjs`) и тесты (`tests/site.spec.mjs`). Затем собрать сайт, выполнить проверки и опубликовать как обычно. Почта остаётся доступной в большой ссылке «Let’s work together».
+Чтобы вернуть всё в прежнем виде, отменить эти коммиты, начиная с самого позднего: `git revert <хеш>`. Каждый можно вернуть и отдельно. Вместе с разметкой вернутся прежние проверки (`scripts/check-site.mjs`) и тесты (`tests/site.spec.mjs`). Затем собрать сайт, выполнить проверки и опубликовать как обычно. Почта остаётся доступной в большой ссылке «Let’s work together».
 
 ### Добавить предстоящее событие
 
